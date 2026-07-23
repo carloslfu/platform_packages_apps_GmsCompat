@@ -1,18 +1,13 @@
 package app.grapheneos.gmscompat.lib.playintegrity;
 
-import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.content.pm.GosPackageState;
 import android.ext.PackageId;
-import android.ext.settings.app.AswBlockPlayIntegrityApi;
 import android.os.IBinder;
 
 import java.util.function.UnaryOperator;
 
 import app.grapheneos.gmscompat.lib.util.ServiceConnectionWrapper;
-
-import static android.app.compat.gms.GmsCompat.appContext;
 
 public class PlayIntegrityUtils {
     private static final String TAG = "PlayIntegrityUtils";
@@ -41,7 +36,9 @@ public class PlayIntegrityUtils {
     }
 
     static boolean isPlayIntegrityBlocked() {
-        Context ctx = appContext();
-        return AswBlockPlayIntegrityApi.I.get(ctx, ctx.getUserId(), ctx.getApplicationInfo(), GosPackageState.getForSelf(ctx));
+        // phone.md doesn't expose GrapheneOS's per-app Play Integrity blocker.
+        // Keep the compatibility path enabled so manually used apps can perform
+        // their normal integrity checks.
+        return false;
     }
 }
