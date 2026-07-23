@@ -40,7 +40,7 @@ class MainActivity : SettingsTransitionActivity() {
             if (startRoute != null) {
                 popBackStack(startRoute, inclusive = false)
             } else {
-                popBackStack<NavRoute.Main>(inclusive = false)
+                popBackStack(NavRoute.Main.route, inclusive = false)
             }
             navigateWithAnimation(route)
         }

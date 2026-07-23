@@ -2,28 +2,30 @@ package app.grapheneos.gmscompat
 
 import android.content.Intent
 import android.os.Bundle
-import kotlinx.serialization.Serializable
 
 /**
  * Use this with a NavController to navigate
  */
 sealed class NavRoute {
+    abstract val route: String
+
     sealed interface DeepLink {
         fun createIntent(): Intent
     }
 
-    @Serializable
-    data object Main : NavRoute()
+    data object Main : NavRoute() {
+        override val route = "gmscompat://main"
+    }
 
-    @Serializable
     data object AndroidAutoConfig : NavRoute() {
+        override val route = basePath
         const val basePath = "gmscompat://aautoconfig"
     }
 
-    @Serializable
     data class PlayServicesConfig(
         val isIccAuthPotentialIssue: Boolean = false
     ) : NavRoute(), DeepLink {
+        override val route = "$basePath?$ARG_ICC_AUTH_ISSUE=$isIccAuthPotentialIssue"
 
         override fun createIntent() = Intent().apply {
             setClass(App.ctx(), MainActivity::class.java)
@@ -33,6 +35,8 @@ sealed class NavRoute {
 
         companion object {
             const val basePath = "gmscompat://playservicesconfig"
+            const val destination = "$basePath?$ARG_ICC_AUTH_ISSUE={$ARG_ICC_AUTH_ISSUE}"
+            const val ARG_ICC_AUTH_ISSUE = "icc_auth_issue"
             private const val EXTRA_KEY_ICC_AUTH_ISSUE = "key_icc_auth_show_issue"
 
             fun parseRoute(extras: Bundle?): PlayServicesConfig? {

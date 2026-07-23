@@ -8,7 +8,6 @@ import android.util.Log
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.toRoute
 import app.grapheneos.gmscompat.BaseCollapsingToolbarFragment
 import app.grapheneos.gmscompat.NavRoute
 import app.grapheneos.gmscompat.Notifications
@@ -91,10 +90,11 @@ class GmsCoreConfigFragment : BaseGosConfigFragment(
 
     override fun updateNonPkgStateUi(applicationInfo: ApplicationInfo) {
         val issueCheckToUse = try {
-            val route = findNavController()
-                .getBackStackEntry<NavRoute.PlayServicesConfig>()
-                .toRoute<NavRoute.PlayServicesConfig>()
-            if (route.isIccAuthPotentialIssue) {
+            val routeEntry = findNavController()
+                .getBackStackEntry(NavRoute.PlayServicesConfig.destination)
+            if (routeEntry.arguments
+                    ?.getBoolean(NavRoute.PlayServicesConfig.ARG_ICC_AUTH_ISSUE, false) == true
+            ) {
                 rcsIssueChecksWithIcc
             } else {
                 rcsIssueChecks

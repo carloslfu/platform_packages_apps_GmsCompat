@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.IContentObserver
-import android.ext.LogViewerApp
 import android.ext.PackageId
 import android.net.Uri
 import android.os.Binder
@@ -458,13 +457,13 @@ object BinderGms2Gca : IGms2Gca.Stub() {
 
         val ctx = App.ctx()
 
-        val intent = Intent(Intent.ACTION_APP_ERROR)
-        intent.putExtra(Intent.EXTRA_BUG_REPORT, aer)
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:${aer.packageName}"),
+        )
         val configVersion = ctx.packageManager.getPackageInfo(ConfigUpdateReceiver.CONFIG_HOLDER_PACKAGE,
                 PackageManager.PackageInfoFlags.of(0L)).longVersionCode
-        intent.putExtra(LogViewerApp.EXTRA_SHOW_REPORT_BUTTON, true)
         intent.putExtra(Intent.EXTRA_TEXT, "GmsCompatConfig version: $configVersion")
-        intent.setPackage(LogViewerApp.getPackageName());
 
         val reportAction = run {
             val url = "https://github.com/GrapheneOS/os-issue-tracker/issues"

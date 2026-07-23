@@ -203,9 +203,9 @@ fun Fragment.pressBack() {
     }
 }
 
-fun <T : NavRoute> NavController.navigateWithAnimation(route: T) {
+fun NavController.navigateWithAnimation(route: NavRoute) {
     navigate(
-        route,
+        route.route,
         navOptions {
             // ASfP doesn't resolve this, doesn't seem to play well with Kotlin mutliplatform.
             // See https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:navigation/navigation-common/src/androidMain/kotlin/androidx/navigation/NavOptionsBuilder.android.kt
@@ -218,6 +218,6 @@ fun <T : NavRoute> NavController.navigateWithAnimation(route: T) {
     )
 }
 
-fun <T : NavRoute> Fragment.navigateWithAnimation(route: T) {
+fun Fragment.navigateWithAnimation(route: NavRoute) {
     findNavController().navigateWithAnimation(route)
 }

@@ -1,18 +1,12 @@
 package app.grapheneos.gmscompat
 
-import android.app.Notification
 import android.app.PendingIntent
 import android.app.compat.gms.GmsCompat
 import android.content.Context
 import android.content.Intent
-import android.content.pm.GosPackageState
-import android.content.pm.GosPackageStateFlag
 import android.credentials.CredentialManager
 import android.ext.PackageId
-import android.ext.SettingsIntents
-import android.ext.settings.app.AswBlockPlayIntegrityApi
 import android.net.Uri
-import android.os.Binder
 import android.os.BinderDef
 import android.provider.Settings
 import android.util.Log
@@ -38,47 +32,9 @@ object BinderClientOfGmsCore2Gca : IClientOfGmsCore2Gca.Stub() {
     }
 
     override fun showPlayIntegrityNotification(pkgName: String, isBlocked: Boolean) {
-        val ctx = App.ctx()
-        if (ctx.packageManager.getPackageUid(pkgName, 0) != Binder.getCallingUid()) {
-            // this method should be called by app itself
-            throw SecurityException()
-        }
-
-        val TAG = "showPlayIntegrityNotification"
-        Log.d(TAG, "caller: $pkgName")
-
-        val setting = AswBlockPlayIntegrityApi.I
-        val gosPs = GosPackageState.get(pkgName, ctx.userId)
-        if (!setting.isNotificationEnabled(gosPs)) {
-            // there's a client-side isNotificationEnabled() check before the call
-            Log.e(TAG, "notification is disabled")
-            return
-        }
-
-        Notifications.builder(Notifications.CH_MANAGE_PLAY_INTEGRITY_API).run {
-            setSmallIcon(R.drawable.ic_info)
-            setContentTitle(R.string.notif_app_used_play_integrity_api_title)
-            val text = if (isBlocked) R.string.notif_app_play_integrity_api_blocked
-                else R.string.notif_app_used_play_integrity_api
-            setContentText(ctx.getString(text, getApplicationLabel(ctx, pkgName)))
-            run {
-                val intent = SettingsIntents.getAppIntent(ctx, SettingsIntents.APP_MANAGE_PLAY_INTEGRITY_API, pkgName)
-                val pendingIntent = PendingIntent.getActivity(ctx, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-                addAction(Notification.Action.Builder(null,
-                    ctx.getText(R.string.notif_app_used_play_integrity_api_action_more_info),
-                    pendingIntent).build())
-            }
-            run {
-                val pendingIntent = PendingActionReceiver.makeWriteGosPackageStateAndCancelNotif(
-                    ctx, pkgName,
-                    GosPackageStateFlag.SUPPRESS_PLAY_INTEGRITY_API_NOTIF, true,
-                    Notifications.ID_MANAGE_PLAY_INTEGRITY_API)
-                addAction(Notification.Action.Builder(null,
-                    ctx.getText(R.string.dont_show_again), pendingIntent).build())
-            }
-            setShowWhen(true)
-            show(Notifications.ID_MANAGE_PLAY_INTEGRITY_API)
-        }
+        // phone.md keeps Play Integrity available and doesn't expose the
+        // GrapheneOS per-app blocker, so there is no setting to open here.
+        Log.d("showPlayIntegrityNotification", "ignored for $pkgName; blocked=$isBlocked")
     }
 
     override fun onGoogleIdCredentialOptionInit() {
@@ -116,4 +72,3 @@ object BinderClientOfGmsCore2Gca : IClientOfGmsCore2Gca.Stub() {
         }
     }
 }
-
