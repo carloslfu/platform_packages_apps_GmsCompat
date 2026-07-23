@@ -35,8 +35,8 @@ sealed class NavRoute {
 
         companion object {
             const val basePath = "gmscompat://playservicesconfig"
-            const val destination = "$basePath?$ARG_ICC_AUTH_ISSUE={$ARG_ICC_AUTH_ISSUE}"
             const val ARG_ICC_AUTH_ISSUE = "icc_auth_issue"
+            const val destination = "$basePath?$ARG_ICC_AUTH_ISSUE={$ARG_ICC_AUTH_ISSUE}"
             private const val EXTRA_KEY_ICC_AUTH_ISSUE = "key_icc_auth_show_issue"
 
             fun parseRoute(extras: Bundle?): PlayServicesConfig? {
